@@ -42,3 +42,10 @@ Dùng Chrome hoặc Edge mới trên localhost hoặc HTTPS, bật tăng tốc �
 - Khi gõ từ hai ký tự và dừng khoảng 300 mili giây, ô tìm kiếm gửi nội dung truy vấn tới Photon tại `photon.komoot.io` để bổ sung kết quả. Danh sách có sẵn vẫn dùng được nếu dịch vụ mất kết nối. Dán nhiều chặng được phân tích tại máy.
 - Khi xem trước chặng ô tô hoặc xe máy chưa có trong bộ nhớ đệm, ứng dụng có thể gửi tọa độ hai đầu tới OSRM tại `router.project-osrm.org`. Các dịch vụ này cũng nhận địa chỉ IP theo kết nối mạng.
 - Tiêu đề, ngày đi, tệp sao lưu và video được xử lý tại máy. Chỉ khi bạn chọn chia sẻ, hệ điều hành mới chuyển video cho ứng dụng bạn chọn.
+
+## Giấy phép
+
+Mã nguồn dùng giấy phép [MIT](LICENSE). Các phần sau giữ giấy phép riêng:
+
+- Font Be Vietnam Pro: SIL Open Font License, xem `public/map/BeVietnamPro-OFL.txt`.
+- Dữ liệu bản đồ: © OpenStreetMap contributors (ODbL), đóng gói bởi Protomaps. Giữ dòng ghi nguồn trong video khi chia sẻ.
