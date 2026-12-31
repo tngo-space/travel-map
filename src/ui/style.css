@@ -625,3 +625,26 @@ aside {
     transition: none !important;
   }
 }
+.sticker-field {
+  margin: -5px 0 20px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.sticker-field > button {
+  width: 100%;
+  border: 1px solid #82918b;
+  margin-top: 7px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  min-height: 47px;
+  font-weight: 500;
+  text-align: left;
+  gap: 10px;
+}
+.sticker-field > button span {
+  flex: 1;
+}
+.sticker-field > button svg {
+  flex: none;
+  color: var(--green);
+}

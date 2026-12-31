@@ -106,6 +106,8 @@ export function decode(raw: string): TripProject {
       !modeKeys.includes(l.mode)
     )
       throw Error('Chặng không hợp lệ')
+    // Keep future string ids round-trippable. The lazy catalogue resolves unknowns as automatic.
+    if (typeof l.sticker !== 'string') delete l.sticker
     ids.add(l.id)
   }
   return project

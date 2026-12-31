@@ -8,7 +8,7 @@ const dn = place('Đà Nẵng', 108.21, 16.05)
 const ha = place('Hội An', 108.33, 15.88)
 const paris = place('Paris', 2.35, 48.86)
 const leg = (from: Place, to: Place): Leg => ({
-  id: from.name, from, to, mode: 'plane', startDate: '2026-01-01', endDate: '2026-01-03',
+  id: from.name, from, to, mode: 'plane', sticker: 'none', startDate: '2026-01-01', endDate: '2026-01-03',
 })
 function build(legs: Leg[], duration = 30) {
   const settings: TripProject['settings'] = {

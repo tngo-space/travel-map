@@ -43,6 +43,12 @@ Dùng Chrome hoặc Edge mới trên localhost hoặc HTTPS, bật tăng tốc �
 - Khi xem trước chặng ô tô hoặc xe máy chưa có trong bộ nhớ đệm, ứng dụng có thể gửi tọa độ hai đầu tới OSRM tại `router.project-osrm.org`. Các dịch vụ này cũng nhận địa chỉ IP theo kết nối mạng.
 - Tiêu đề, ngày đi, tệp sao lưu và video được xử lý tại máy. Chỉ khi bạn chọn chia sẻ, hệ điều hành mới chuyển video cho ứng dụng bạn chọn.
 
+## Hình khi đến nơi
+
+Hơn 200 hình tự vẽ bật lên khi đến các địa điểm phổ biến: theo thành phố trước, theo quốc gia nếu nơi đó chưa có hình riêng. Mỗi hình bật một lần và không bật ở nơi xuất phát. Ở từng chặng, mục **Hình khi đến nơi** cho phép chọn hình khác hoặc tắt.
+
+Thêm hình mới trong `src/stickers/packs/`, theo mẫu ở `src/stickers/types.ts`.
+
 ## Bản public
 
 Web được deploy tự động lên https://tngo-space.github.io/travel-map/ mỗi khi push lên `main`. Bản này chỉ có bản đồ chi tiết cho các vùng trong `src/engine/regions.json`; nơi khác dùng bản đồ thế giới ít chi tiết hơn.

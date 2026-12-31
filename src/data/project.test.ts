@@ -47,3 +47,11 @@ it('rejects broken or incompatible backups', () => {
   ])
     expect(() => decode(data)).toThrow()
 })
+
+it.each([
+  ['Hangzhou','Hàng Châu'], ['東京','Tokyo'], ['Macau','Ma Cao'], ['Yangshuo','Dương Sóc'],
+  ['Ho Chi Minh City','TP. Hồ Chí Minh'], ['Sevilla','Seville'], ['München','Munich'],
+  ['Easter Island','Đảo Phục Sinh'], ['Ciudad de México','Thành phố México'],
+])('finds the offline sticker destination %s', (query,name) => {
+  expect(search(query,true).map(p=>p.name)).toEqual([name])
+})

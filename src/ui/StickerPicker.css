@@ -1,0 +1,83 @@
+.sticker-dialog {
+  width: min(650px, 100% - 24px);
+  height: min(720px, 100dvh - 40px);
+  max-height: none;
+  max-width: none;
+  margin: auto;
+  border: 0;
+  padding: 14px clamp(14px, 3vw, 24px) 10px;
+  border-radius: 20px;
+  color: inherit;
+  box-shadow: 0 12px 40px #0a242b30;
+}
+.sticker-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sticker-dialog::backdrop {
+  background: #09272299;
+}
+.sticker-header, .sticker-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sticker-header button {
+  width: 40px;
+}
+.sticker-options {
+  align-items: stretch;
+}
+.sticker-options button {
+  border: 1px solid var(--line);
+  padding: 5px 12px;
+  min-height: 46px;
+}
+.sticker-options button:first-child {
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+}
+.sticker-dialog button[aria-pressed=true] {
+  background: #fff2e9;
+  border-color: #ce5022;
+  color: var(--rust);
+}
+.sticker-dialog input[type=text] {
+  flex-shrink: 0;
+}
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(96px, 30%), 1fr));
+  align-content: start;
+  grid-auto-rows: max-content;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 6px;
+  padding: 6px;
+  margin: 0 -6px;
+}
+.sticker-grid button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+  line-height: 1.35;
+  font-size: 13px;
+  font-weight: 550;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #f7f8f4;
+  overflow-wrap: anywhere;
+}
+.sticker-grid button:hover {
+  border-color: var(--green);
+}
+.sticker-grid p {
+  grid-column: 1/-1;
+  padding: 26px 0;
+  color: var(--muted);
+  text-align: center;
+}

@@ -1,29 +1,5 @@
 import type { StickerId } from '../stickers'
-import type { Place } from '../types'
 import type { Point } from './timeline'
-
-// Coordinates are in degrees, radius in kilometres. The order never depends
-// on spelling, translation, or the geocoder's choice of administrative area.
-const rules: readonly [StickerId, number, number, number][] = [
-  ['sakura', 35.68, 139.69, 12],
-  ['fuji', 35.5011, 138.7653, 4],
-  ['torii', 35.01, 135.77, 10],
-  ['deer', 34.6845, 135.8048, 8],
-  ['swordfish', 34.69, 135.50, 12],
-  ['esports', 37.57, 126.98, 20],
-  ['paraglider', 21.8516, 104.0896, 15],
-  ['themepark', 31.1463, 121.6563, 4],
-  ['camera', 10.776, 106.700, 25],
-]
-
-export function stickerFor({lat,lng}: Pick<Place,'lat'|'lng'>) {
-  const rad = Math.PI/180
-  return rules.find(([,y,x,km]) => {
-    const h = Math.sin((lat-y)*rad/2)**2 +
-      Math.cos(lat*rad)*Math.cos(y*rad)*Math.sin((lng-x)*rad/2)**2
-    return h <= Math.sin(km/(2*6371.0088))**2
-  })?.[0]
-}
 
 export interface Arrival {
   id: StickerId
@@ -56,15 +32,18 @@ export function stickerCenter(pin: Point, {origin,dx,dy}: Placement): Point {
 
 // Score an entire camera move once. Choosing a free side independently in
 // every frame would flip the artwork as the pin crossed the screen center.
-export function choosePlacement(track: Point[], route: Point[]): Placement {
+export function choosePlacement(track: Point[], route: Point[], vehicles: (Point | undefined)[] = []): Placement {
   const origin = track[0]!
   let best = {origin,dx:0,dy:-277}, cost = Infinity
   for (const dx of [0,-148,148,-277,277]) for (const dy of [-277,277,0,-148,148]) {
     if (Math.max(Math.abs(dx),Math.abs(dy)) < 277) continue
     const placement = {origin,dx,dy}
     let score = 0
-    for (const pin of track) {
+    for (const [i,pin] of track.entries()) {
       const c = stickerCenter(pin,placement)
+      // The sticker can still be up while the next vehicle is travelling.
+      const vehicle = vehicles[i]
+      if (vehicle) score += Math.max(0,222-Math.hypot(c.x-vehicle.x,c.y-vehicle.y))*2000
       const x = Math.abs(c.x-pin.x), y = Math.abs(c.y-pin.y)
       score += Math.abs(Math.hypot(x,y)-277)+Math.max(0,224-Math.max(x,y))*1000
     }

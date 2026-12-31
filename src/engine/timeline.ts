@@ -1,5 +1,7 @@
 import type { Leg, LegRoute, TripProject } from '../types'
-import { choosePlacement, stickerCenter, stickerFor, stickerPose, type Arrival, type StickerFrame } from './arrivals'
+import { choosePlacement, stickerCenter, stickerPose, type Arrival, type StickerFrame } from './arrivals'
+
+import { candidates, spread } from './matching'
 
 export interface Point { x: number; y: number }
 export interface Camera extends Point { zoom: number }
@@ -92,34 +94,33 @@ function schedule(project: TripProject, paths: ReturnType<typeof makePath>[], ov
   const intro = paths.length ? Math.min(2.5, duration*.15) : duration*.5
   const outro = duration - Math.min(3.5, duration*.2)
   const phases: Phase[] = [{ kind: 'intro', start: 0, end: intro, index: -1 }]
-  // Only first visits reserve a hold. Repeats share the normal travel budget.
-  const seen = new Set<Arrival['id']>()
-  const ids = legs.map(({to})=>{
-    const id = stickerFor(to)
-    if (!id || seen.has(id)) return
-    seen.add(id)
-    return id
-  })
-  const count = seen.size
+  const options = candidates(legs)
+  const count = options.length
   const average = (outro-intro)/Math.max(1,paths.length)
   const dense = average < 3
   const visible = 1.16+.52*clamp((duration-30)/30)
   // The remaining half-second of the pop can continue into the next leg.
   // Keep a motion budget even if every stop is a match.
   const dwell = count ? Math.min(dense ? visible-.5 : visible,average*.56,(outro-intro)*.32/count) : 0
-  const budget = outro-intro-count*dwell
   const weights = paths.map((p,i) => {
     const levels = Math.abs(p.camera.zoom-(paths[i-1]?.camera ?? overview).zoom)
     return dense ? 1+.26*levels+.06*Math.log1p(p.distance) : Math.pow(Math.max(1,p.distance),.32)
   })
   const sum = weights.reduce((a,b) => a+b, 0)
-  const base = dense ? 0 : Math.min(2,budget*.55/Math.max(1,paths.length))
-  const extra = budget-base*paths.length
+  // A floor keeps even the shortest hop visible between zooms. Compute
+  // arrivals conservatively, then put skipped holds back into travel.
+  const floor = dense ? .45*clamp((1.1-average)/.5) : Math.min(.55,2/average)
+  const share = weights.map(w=>floor/paths.length+(1-floor)*w/sum)
+  let elapsed = 0
+  const earliest = share.map(f=>elapsed+=f*(outro-intro-count*dwell))
+  const chosen = spread(options,earliest,paths.map(p=>p.distance),dwell)
+  const ids = new Map(chosen.map(c=>[c.index,c.id]))
+  const budget = outro-intro-chosen.length*dwell
   const arrivals: Arrival[] = []
-  weights.forEach((weight,index) => {
-    const id = ids[index]
+  share.forEach((fraction,index) => {
+    const id = ids.get(index)
     const start = phases.at(-1)!.end
-    const end = index === weights.length-1 ? outro : start+base+extra*weight/sum+(id ? dwell : 0)
+    const end = index === weights.length-1 ? outro : start+budget*fraction+(id ? dwell : 0)
     const arrival = id ? end-dwell : undefined
     phases.push({kind:'leg', start, end, index, arrival})
     if (!id || arrival===undefined) return
@@ -164,6 +165,14 @@ export function timeline(project: TripProject, routes: LegRoute[]) {
     return path
   })
   const overview = fit(paths.flatMap(p => p.points))
+  // On rapid tours, avoid diving into a tiny neighbourhood only to pull
+  // straight back out. Keep both endpoints in view at the wider scale.
+  const seconds = settings.duration/paths.length
+  if (seconds < 1.4) {
+    const step = 1.6+3.2*seconds
+    for (let i=1;i<paths.length;i++) paths[i]!.camera.zoom=Math.min(paths[i]!.camera.zoom,paths[i-1]!.camera.zoom+step)
+    for (let i=paths.length-2;i>=0;i--) paths[i]!.camera.zoom=Math.min(paths[i]!.camera.zoom,paths[i+1]!.camera.zoom+step)
+  }
   const {phases,arrivals,dense} = schedule(project,paths,overview)
   const totals = {
     places: new Set(legs.flatMap(l => [l.from,l.to]).map(p => p.lat+','+p.lng)).size,
@@ -184,7 +193,7 @@ export function timeline(project: TripProject, routes: LegRoute[]) {
     const move = Math.min(span*fraction-hold,.9+.33*levels)
     const cameraMix = (dense ? cruise : smooth)((elapsed-hold)/move)
     if (!path) return { phase, progress: 1, camera: blend(previous,overview,cameraMix) }
-    const departure = Math.max(span*.1,hold+move*(dense ? (zoomIn ? .48 : .70) : .93))
+    const departure = Math.min(span*(span<.5 ? .28 : 1),Math.max(span*.1,hold+move*(dense ? (zoomIn ? .48 : .70) : .93)))
     const travel = phase.arrival===undefined ? span*.9 : span
     const progress = smooth((elapsed-departure)/(travel-departure))
     const vehicle = path.sample(progress)
@@ -198,9 +207,11 @@ export function timeline(project: TripProject, routes: LegRoute[]) {
   const events = arrivals.map(event=>{
     const {start,end,pin,index} = event
     // A little room is recovered during the final shrink.
-    const track = Array.from({length:25},(_,i)=>screenPoint(pin,sceneAt(mix(start,end,i/24*.94)).camera))
+    const samples = Array.from({length:25},(_,i)=>sceneAt(mix(start,end,i/24*.94)))
+    const track = samples.map(frame=>screenPoint(pin,frame.camera))
+    const vehicles = samples.map(({vehicle,camera})=>vehicle && screenPoint(vehicle,camera))
     const path = paths[index]!
-    const placement = choosePlacement(track,path.points.map(p=>screenPoint(p,path.camera)))
+    const placement = choosePlacement(track,path.points.map(p=>screenPoint(p,path.camera)),vehicles)
     return {...event,placement}
   })
   function at(time: number): Frame {

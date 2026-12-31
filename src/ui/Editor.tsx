@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { Leg, Place, TravelMode } from '../types'
 import { modeKeys, modes, validDate, example, parseLines } from '../data/project'
 import { PlaceField } from './PlaceField'
 import { Icon, Vehicle } from './Icons'
+
+const StickerPicker = lazy(() => import('./StickerPicker'))
 
 export const displayDate = (iso: string) => iso.split('-').reverse().join('/')
 export function LegForm({
@@ -21,6 +23,8 @@ export function LegForm({
   const [startDate, start] = useState(leg?.startDate ?? last?.endDate ?? '')
   const [endDate, end] = useState(leg?.endDate ?? '')
   const [mode, setMode] = useState<TravelMode>(leg?.mode ?? 'plane')
+  const [sticker, setSticker] = useState(leg?.sticker)
+  const [picking, setPicking] = useState(false)
   const [attempted, attempt] = useState(false)
   const reversed = !!endDate && endDate < startDate
   return (
@@ -34,7 +38,7 @@ export function LegForm({
           requestAnimationFrame(() => form.querySelector<HTMLInputElement>('[aria-invalid=true]')?.focus())
           return
         }
-        submit({ id: leg?.id ?? crypto.randomUUID(), from, to, startDate, endDate, mode })
+        submit({ id: leg?.id ?? crypto.randomUUID(), from, to, startDate, endDate, mode, ...(sticker && { sticker }) })
       }}
     >
       <div className="grid">
@@ -75,6 +79,18 @@ export function LegForm({
           </label>
         ))}
       </fieldset>
+      <div className="sticker-field">
+        <span id="sticker-label">Hình khi đến nơi</span>
+        <Suspense fallback={<button type="button" disabled>Đang tải…</button>}>
+          {to || picking || sticker ? (
+            <StickerPicker to={to} value={sticker} onChange={setSticker} open={picking} toggle={setPicking} />
+          ) : (
+            <button type="button" aria-haspopup="dialog" aria-labelledby="sticker-label sticker-empty" onClick={() => setPicking(true)}>
+              <Icon name="spark" /><span id="sticker-empty">Tự động</span><Icon name="down" />
+            </button>
+          )}
+        </Suspense>
+      </div>
       <div className="row">
         {leg && (
           <button type="button" onClick={cancel}>

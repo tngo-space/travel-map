@@ -1,13 +1,14 @@
-import { camera } from './camera'
 import { Pen } from './pen'
-import { sakura, fuji, torii, deer } from './japan'
-import { swordfish, esports, paraglider } from './outings'
-import { themepark } from './themepark'
+import { classics } from './packs/classics'
+import { vietnam } from './packs/vietnam'
+import { asia } from './packs/asia'
+import { world } from './packs/world'
+import type { StickerDef } from './types'
 
-export type StickerId =
-  'sakura' | 'fuji' | 'torii' | 'deer' | 'swordfish' | 'esports' | 'paraglider' | 'themepark' | 'camera'
+export type StickerId = StickerDef['id']
+export const stickers = [...classics, ...vietnam, ...asia, ...world]
+export const stickerById = new Map(stickers.map(def => [def.id, def]))
 
-const artists = { sakura, fuji, torii, deer, swordfish, esports, paraglider, themepark, camera }
 // Composite once so the caller's opacity and the drop shadow apply to the entire sticker.
 let surface: HTMLCanvasElement | OffscreenCanvas | undefined
 /** Draws a sticker centred on (x, y), about `size` px across. `t` = seconds since it appeared, for small idle motion. Pure. */
@@ -19,9 +20,10 @@ export function drawSticker(
   size: number,
   t: number,
 ): void {
-  if (!(size > 0)) return
+  const def = stickerById.get(id)
+  if (!def || !(size > 0)) return
   const pen = new Pen()
-  artists[id](pen, t)
+  def.draw(pen, t)
   const pixels = 400
   surface ??=
     typeof OffscreenCanvas === 'function'

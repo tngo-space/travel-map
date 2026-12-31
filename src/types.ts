@@ -11,6 +11,8 @@ export interface Leg {
   startDate: string
   endDate: string
   mode: TravelMode
+  /** Absent for automatic matching, "none" to hide, or a catalogue id. */
+  sticker?: string
 }
 
 export type MapTheme = 'light' | 'dark'
