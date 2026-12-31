@@ -2,7 +2,7 @@ import { Map as LibreMap } from 'maplibre-gl'
 import { resolveRoute } from '../routing'
 import { STORY_HEIGHT, STORY_WIDTH, type MapTheme, type StoryRenderer } from '../types'
 import { arc, timeline, type Camera, type Frame, type Timeline } from './timeline'
-import { keepPinsClear, registerAtlas, root } from './style'
+import { keepPinsClear, palette, registerAtlas, root } from './style'
 import { paintStory } from './overlay'
 
 let font: Promise<FontFace> | undefined
@@ -93,6 +93,13 @@ export async function createStoryRenderer(): Promise<StoryRenderer> {
   }
 
   function compose(story: Timeline, frame: Frame) {
+    // The map is transparent beyond the poles, which world-wide views can show.
+    // Continue the Arctic sea upwards and Antarctica downwards.
+    const {sea,land} = palette[story.project.settings.theme]
+    ctx.fillStyle = sea
+    ctx.fillRect(0,0,STORY_WIDTH,STORY_HEIGHT/2)
+    ctx.fillStyle = land
+    ctx.fillRect(0,STORY_HEIGHT/2,STORY_WIDTH,STORY_HEIGHT/2)
     ctx.drawImage(map.getCanvas(),0,0)
     paintStory(ctx,story,frame)
     displayed = frame

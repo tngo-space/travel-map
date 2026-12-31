@@ -6,7 +6,7 @@ import type { MapTheme } from '../types'
 import { createArchives, readTile } from './tiles'
 
 export const root = new URL(import.meta.env.BASE_URL+'map/', document.baseURI).href
-const palette = {
+export const palette = {
   light: { sea:'#77cbd5', land:'#eeecd4', wood:'#bedbb7', border:'#998f73', road:'#fffef8', label:'#706b57' },
   dark: { sea:'#0b203b', land:'#234c59', wood:'#2e655f', border:'#86aaaa', road:'#6f9698', label:'#b1c9c4' },
 }
