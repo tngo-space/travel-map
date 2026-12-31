@@ -1,6 +1,6 @@
 import { PMTiles } from 'pmtiles'
 import { afterEach, expect, it, vi } from 'vitest'
-import { createArchives, dailyBuilds, readTile } from './tiles'
+import { createArchives, dailyBuilds, readTile, remoteAllowed } from './tiles'
 
 it('probes daily builds in UTC across year boundaries', () => {
   expect(dailyBuilds(Date.UTC(2027,0,1)).slice(0,2)).toEqual([
@@ -114,4 +114,9 @@ it('bounds export waits and lets a caller abort during shared discovery',async (
   await expect(a).rejects.toMatchObject({name:'AbortError'})
   await expect(b).resolves.toBeUndefined()
   expect(onFallback).toHaveBeenCalledOnce()
+})
+
+it('only reads daily builds from the origin Protomaps allows', () => {
+  expect(remoteAllowed('http://localhost:5173')).toBe(true)
+  expect(remoteAllowed('https://tngo-space.github.io')).toBe(false)
 })

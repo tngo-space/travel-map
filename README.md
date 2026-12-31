@@ -43,6 +43,10 @@ Dùng Chrome hoặc Edge mới trên localhost hoặc HTTPS, bật tăng tốc �
 - Khi xem trước chặng ô tô hoặc xe máy chưa có trong bộ nhớ đệm, ứng dụng có thể gửi tọa độ hai đầu tới OSRM tại `router.project-osrm.org`. Các dịch vụ này cũng nhận địa chỉ IP theo kết nối mạng.
 - Tiêu đề, ngày đi, tệp sao lưu và video được xử lý tại máy. Chỉ khi bạn chọn chia sẻ, hệ điều hành mới chuyển video cho ứng dụng bạn chọn.
 
+## Bản public
+
+Web được deploy tự động lên https://tngo-space.github.io/travel-map/ mỗi khi push lên `main`. Bản này chỉ có bản đồ chi tiết cho các vùng trong `src/engine/regions.json`; nơi khác dùng bản đồ thế giới ít chi tiết hơn.
+
 ## Giấy phép
 
 Mã nguồn dùng giấy phép [MIT](LICENSE). Các phần sau giữ giấy phép riêng:

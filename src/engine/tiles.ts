@@ -89,12 +89,17 @@ async function discover() {
   throw Error('No daily archive available')
 }
 
+// build.protomaps.com rejects cross-origin reads from every other site, so a
+// hosted copy relies on its bundled regions instead of retrying doomed requests.
+export const remoteAllowed = (origin?: string) => !origin || origin === 'http://localhost:5173'
+
 function createRemote(): Reader {
   const run = limit(5)
   let discovery: ReturnType<typeof discover> | undefined
   let expires = 0
   return async (z,x,y,signal) => {
     signal.throwIfAborted()
+    if (!remoteAllowed(globalThis.location?.origin)) return
     if (!navigator.onLine) throw Error('Offline')
     const delays = [0,140,380]
     for (const [attempt,delay] of delays.entries()) {
