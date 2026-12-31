@@ -1,0 +1,7 @@
+[
+  { "name": "vietnam",  "bbox": [102, 6.5, 117.5, 23.5], "maxZoom": 11 },
+  { "name": "japan",    "bbox": [129, 30, 147, 46.5],    "maxZoom": 11 },
+  { "name": "korea",    "bbox": [123, 32, 131, 40],      "maxZoom": 11 },
+  { "name": "shanghai", "bbox": [115, 26, 126, 36],      "maxZoom": 11 },
+  { "name": "east-asia","bbox": [95, 0, 156, 49],        "maxZoom": 8 }
+]

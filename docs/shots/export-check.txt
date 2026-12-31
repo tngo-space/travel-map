@@ -1,0 +1,100 @@
+Headless Chrome export verification
+Animated fake StoryRenderer, 1080x1920, 30 seconds, 11 Mbps variable bitrate.
+The harness checked renderAt(i / 30) and strictly increasing progress on every frame.
+Before each timed run it aborted a separate encode after 15 frames and checked for AbortError.
+Times exclude ffprobe, file transfer and map loading. No browser console warnings observed.
+
+Moving textured background, animated bars, timer and plane
+{
+  support: { supported: true, format: 'mp4' },
+  abortMs: 0.19999980926513672,
+  frames: 900,
+  progress: 1,
+  elapsedMs: 4486.900000095367,
+  bytes: 41364074,
+  browser: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36'
+}
+
+ffprobe with decoded frame count
+codec_name=h264
+width=1080
+height=1920
+pix_fmt=yuv420p
+r_frame_rate=30/1
+avg_frame_rate=30/1
+duration=30.000000
+bit_rate=11029191
+nb_frames=900
+nb_read_frames=900
+
+Keyframe timestamps in seconds
+0.000000
+2.000000
+4.000000
+6.000000
+8.000000
+10.000000
+12.000000
+14.000000
+16.000000
+18.000000
+20.000000
+22.000000
+24.000000
+26.000000
+28.000000
+
+MP4 box offsets in bytes
+32:moov
+4603:mdat
+
+Flat background, animated bars, timer and plane
+{
+  support: { supported: true, format: 'mp4' },
+  abortMs: 1,
+  frames: 900,
+  progress: 1,
+  elapsedMs: 4432.400000095367,
+  bytes: 6195453,
+  browser: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36'
+}
+
+ffprobe with decoded frame count
+codec_name=h264
+width=1080
+height=1920
+pix_fmt=yuv420p
+r_frame_rate=30/1
+avg_frame_rate=30/1
+duration=30.000000
+bit_rate=1650892
+nb_frames=900
+nb_read_frames=900
+
+Keyframe timestamps in seconds
+0.000000
+2.000000
+4.000000
+6.000000
+8.000000
+10.000000
+12.000000
+14.000000
+16.000000
+18.000000
+20.000000
+22.000000
+24.000000
+26.000000
+28.000000
+
+MP4 box offsets in bytes
+32:moov
+4603:mdat
+
+VP9 fallback, 0.5 s, fresh page with WebCodecs reporting AVC unsupported
+{ support: { supported: true, format: 'webm' }, mime: 'video/webm' }
+codec_name=vp9
+width=1080
+height=1920
+pix_fmt=yuv420p

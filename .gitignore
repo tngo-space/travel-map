@@ -1,0 +1,10 @@
+node_modules
+dist
+public/map/*.pmtiles
+samples
+# Real itinerary: keep local
+docs/shots/trip-detail.png
+docs/shots/sticker-arrivals.png
+hanh-trinh*.json
+.env*
+.DS_Store

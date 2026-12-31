@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Story renderer · local proof</title>
+<style>
+body{margin:0;background:#222;display:grid;place-items:center}canvas{height:100vh}output{font:15px monospace;color:white;position:fixed;top:0;left:0;background:#182330}
+</style>
+<output>Loading…</output>
+<script type="module">
+if (!import.meta.env.DEV) throw Error('Dev only')
+const params = new URLSearchParams(location.search)
+if (params.has('noRAF')) window.requestAnimationFrame = () => 0
+const {createStoryRenderer} = await import('./index.ts')
+const theme = params.get('theme') ?? 'light'
+const hanoi = {name:'Hà Nội',lng:105.834,lat:21.028}
+const danang = {name:'Đà Nẵng',lng:108.203,lat:16.054}
+const hoian = {name:'Hội An',lng:108.338,lat:15.88}
+const leg = (from,to,mode,startDate,endDate) => ({id:mode,from,to,mode,startDate,endDate})
+const project = {
+  settings: {theme,title:'Dọc miền Trung',subtitle:'Tháng 5 · 2026',routeColor:'#f65b35',showKm:true,showDates:true,duration:30},
+  legs:[leg(hanoi,danang,'plane','2026-05-02','2026-05-02'),leg(danang,hoian,'car','2026-05-03','2026-05-06')],
+}
+if (params.has('abroad')) project.legs = [leg({name:'Paris',lng:2.35,lat:48.86},{name:'Versailles',lng:2.13,lat:48.8},'train','2026-05-02','2026-05-03')]
+if (params.has('long')) project.legs = [leg(hanoi,{name:'Paris',lng:2.35,lat:48.86},'plane','2026-05-02','2026-05-03')]
+if (params.has('national')) {
+  project.settings.title = 'Dọc miền đất nước'
+  project.legs.push(leg(hoian,{name:'TP. Hồ Chí Minh',lng:106.7,lat:10.776},'train','2026-05-07','2026-05-08'))
+}
+if (params.has('sample')) Object.assign(project,structuredClone((await import('../data/project.ts')).sample))
+if (params.has('bangkok')) {
+  project.settings.title = 'Bangkok đến Pattaya'
+  project.legs = [leg({name:'Bangkok',lng:100.502,lat:13.756},{name:'Pattaya',lng:100.883,lat:12.923},'car','2026-05-02','2026-05-03')]
+}
+project.settings.theme = theme
+const status = document.querySelector('output')
+try {
+  const renderer = await createStoryRenderer()
+  window.renderer = renderer
+  window.project = project
+  document.body.append(renderer.canvas)
+  window.frameAt = async t => {
+    const start = performance.now()
+    await renderer.renderAt(t)
+    const ms = performance.now()-start
+    status.textContent = t.toFixed(2)+' s · '+ms.toFixed(1)+' ms'
+    return ms
+  }
+  await renderer.setProject(project)
+  await frameAt(Number(params.get('t')))
+  window.ready = true
+} catch(error) {
+  status.textContent = String(error)
+  console.error(error)
+}
+</script>
+</html>
